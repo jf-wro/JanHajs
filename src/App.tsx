@@ -58,7 +58,7 @@ function loadSavedSettings(): SavedSettings {
         typeof parsed.years === 'number' &&
         Number.isFinite(parsed.years) &&
         parsed.years >= 1 &&
-        parsed.years <= 50
+        parsed.years <= 100
           ? Math.round(parsed.years)
           : DEFAULT_SETTINGS.years,
       annualReturnRate:
@@ -252,25 +252,26 @@ export function App() {
                 label="Kapitał na start"
                 value={initialCapital}
                 min={0}
-                max={1000000}
+                max={200000}
                 step={1000}
                 onChange={setInitialCapital}
                 unit="zł"
                 minLabel="0 zł"
-                maxLabel="1 mln zł"
+                maxLabel="200 tys. zł"
               />
 
               <SliderField
                 label="Okres oszczędzania"
                 value={years}
                 min={1}
-                max={50}
+                max={30}
                 step={1}
                 onChange={(v) => setYears(Math.max(1, Math.round(v)))}
                 unit={pluralYears(years)}
                 minLabel="1 rok"
-                maxLabel="50 lat"
-                allowExceedMax={false}
+                maxLabel="30 lat"
+                allowExceedMax={true}
+                hardMax={100}
               />
 
               <hr className="border-white/[0.06]" />
@@ -379,6 +380,11 @@ export function App() {
                       <span>0% inflacji</span>
                       <span>15% rocznie</span>
                     </div>
+                    {annualInflationRate > 15 && (
+                      <p className="mt-1 text-[11px] font-semibold text-rose-400">
+                        Suwak wyje*ało
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -478,6 +484,11 @@ export function App() {
                       <span>19% (Belka)</span>
                       <span>40%</span>
                     </div>
+                    {taxRate > 40 && (
+                      <p className="mt-1 text-[11px] font-semibold text-rose-400">
+                        Suwak wyje*ało
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

@@ -12,6 +12,7 @@ interface SliderFieldProps {
   maxLabel: string;
   decimals?: number;
   allowExceedMax?: boolean;
+  hardMax?: number;
   labelCase?: 'upper' | 'normal';
 }
 
@@ -27,6 +28,7 @@ export const SliderField: React.FC<SliderFieldProps> = ({
   maxLabel,
   decimals = 0,
   allowExceedMax = true,
+  hardMax,
   labelCase = 'upper',
 }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -48,12 +50,17 @@ export const SliderField: React.FC<SliderFieldProps> = ({
   const clampedForSlider = Math.min(Math.max(value, min), max);
   const progressPercent = ((clampedForSlider - min) / (max - min)) * 100;
 
+  const isOutOfRange = value > max || value < min;
+
   const commitText = (text: string) => {
     const cleaned = text.replace(/\s+/g, '').replace(',', '.');
     const parsed = parseFloat(cleaned);
     if (!Number.isNaN(parsed)) {
       const clampedMin = Math.max(min, parsed);
-      const finalVal = allowExceedMax ? clampedMin : Math.min(max, clampedMin);
+      let finalVal = allowExceedMax ? clampedMin : Math.min(max, clampedMin);
+      if (hardMax !== undefined) {
+        finalVal = Math.min(hardMax, finalVal);
+      }
       const factor = Math.pow(10, decimals);
       onChange(Math.round(finalVal * factor) / factor);
     }
@@ -123,6 +130,11 @@ export const SliderField: React.FC<SliderFieldProps> = ({
           <span>{minLabel}</span>
           <span>{maxLabel}</span>
         </div>
+        {isOutOfRange && (
+          <p className="mt-1 text-[11px] font-semibold text-rose-400">
+            Suwak wyje*ało
+          </p>
+        )}
       </div>
     </div>
   );
