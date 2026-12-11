@@ -349,7 +349,7 @@ export function App() {
                           (e.target as HTMLInputElement).blur();
                         }
                       }}
-                      className="w-10 bg-transparent text-right text-sm font-bold text-white tabular-nums outline-none"
+                      className="w-11 bg-transparent text-right text-base sm:text-sm font-bold text-white tabular-nums outline-none"
                     />
                     <span className="ml-1 text-[11px] font-semibold text-slate-400">
                       %/rok
@@ -447,7 +447,7 @@ export function App() {
                           (e.target as HTMLInputElement).blur();
                         }
                       }}
-                      className="w-10 bg-transparent text-right text-sm font-bold text-white tabular-nums outline-none"
+                      className="w-11 bg-transparent text-right text-base sm:text-sm font-bold text-white tabular-nums outline-none"
                     />
                     <span className="ml-1 text-[11px] font-semibold text-slate-400">
                       %

@@ -233,24 +233,14 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({
             })}
           </div>
 
-          {/* Floating Dark Glass Tooltip */}
+          {/* Floating Dark Glass Tooltip: centered on mobile so it never clips, smart-anchored on desktop */}
           {hoveredPoint && hoveredIdx !== null && (
             <div
-              className="pointer-events-none absolute top-4 z-30 w-60 rounded-2xl border border-white/15 bg-[#1B202E]/95 p-3.5 shadow-2xl shadow-black/70 backdrop-blur-md transition-all duration-100"
-              style={{
-                left: tooltipAlignRight
-                  ? undefined
-                  : `${Math.min(
-                      ((hoveredIdx + 0.5) / totalYears) * 100,
-                      50
-                    )}%`,
-                right: tooltipAlignRight
-                  ? `${Math.min(
-                      ((totalYears - hoveredIdx - 0.5) / totalYears) * 100,
-                      50
-                    )}%`
-                  : undefined,
-              }}
+              className={`pointer-events-none absolute top-3 z-30 w-[min(272px,calc(100%+3.5rem))] -left-15 right-0 mx-auto sm:mx-0 sm:w-64 sm:top-4 rounded-2xl border border-white/15 bg-[#1B202E]/95 p-3.5 shadow-2xl shadow-black/70 backdrop-blur-md transition-all duration-100 ${
+                tooltipAlignRight
+                  ? 'sm:left-auto sm:right-2'
+                  : 'sm:left-2 sm:right-auto'
+              }`}
             >
               <div className="mb-2 text-xs font-bold text-white">
                 Po {hoveredPoint.year}{' '}

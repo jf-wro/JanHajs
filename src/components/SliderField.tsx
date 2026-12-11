@@ -98,7 +98,7 @@ export const SliderField: React.FC<SliderFieldProps> = ({
               }
             }}
             aria-label={label}
-            className="w-20 bg-transparent text-right text-sm font-extrabold text-white tabular-nums outline-none"
+            className="w-20 bg-transparent text-right text-base sm:text-sm font-extrabold text-white tabular-nums outline-none"
           />
           <span className="ml-1.5 text-xs font-semibold text-slate-300 select-none">
             {unit}
