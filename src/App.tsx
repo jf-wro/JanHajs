@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { calculateSavings } from './utils/calculator';
 import {
   formatPLN,
@@ -12,20 +12,143 @@ import { SliderField } from './components/SliderField';
 import { FleaCard } from './components/FleaCard';
 import { GrowthChart } from './components/GrowthChart';
 
+const STORAGE_KEY = 'janhajs:settings:v1';
+
+interface SavedSettings {
+  monthlyDeposit: number;
+  initialCapital: number;
+  years: number;
+  annualReturnRate: number;
+  includeInflation: boolean;
+  annualInflationRate: number;
+  includeTax: boolean;
+  taxRate: number;
+}
+
+const DEFAULT_SETTINGS: SavedSettings = {
+  monthlyDeposit: 500,
+  initialCapital: 0,
+  years: 20,
+  annualReturnRate: 8.0,
+  includeInflation: false,
+  annualInflationRate: 2.5,
+  includeTax: false,
+  taxRate: 19,
+};
+
+function loadSavedSettings(): SavedSettings {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_SETTINGS;
+    const parsed = JSON.parse(raw) as Partial<SavedSettings>;
+    return {
+      monthlyDeposit:
+        typeof parsed.monthlyDeposit === 'number' &&
+        Number.isFinite(parsed.monthlyDeposit) &&
+        parsed.monthlyDeposit >= 0
+          ? parsed.monthlyDeposit
+          : DEFAULT_SETTINGS.monthlyDeposit,
+      initialCapital:
+        typeof parsed.initialCapital === 'number' &&
+        Number.isFinite(parsed.initialCapital) &&
+        parsed.initialCapital >= 0
+          ? parsed.initialCapital
+          : DEFAULT_SETTINGS.initialCapital,
+      years:
+        typeof parsed.years === 'number' &&
+        Number.isFinite(parsed.years) &&
+        parsed.years >= 1 &&
+        parsed.years <= 50
+          ? Math.round(parsed.years)
+          : DEFAULT_SETTINGS.years,
+      annualReturnRate:
+        typeof parsed.annualReturnRate === 'number' &&
+        Number.isFinite(parsed.annualReturnRate) &&
+        parsed.annualReturnRate >= 0
+          ? parsed.annualReturnRate
+          : DEFAULT_SETTINGS.annualReturnRate,
+      includeInflation:
+        typeof parsed.includeInflation === 'boolean'
+          ? parsed.includeInflation
+          : DEFAULT_SETTINGS.includeInflation,
+      annualInflationRate:
+        typeof parsed.annualInflationRate === 'number' &&
+        Number.isFinite(parsed.annualInflationRate) &&
+        parsed.annualInflationRate >= 0
+          ? parsed.annualInflationRate
+          : DEFAULT_SETTINGS.annualInflationRate,
+      includeTax:
+        typeof parsed.includeTax === 'boolean'
+          ? parsed.includeTax
+          : DEFAULT_SETTINGS.includeTax,
+      taxRate:
+        typeof parsed.taxRate === 'number' &&
+        Number.isFinite(parsed.taxRate) &&
+        parsed.taxRate >= 0 &&
+        parsed.taxRate <= 50
+          ? parsed.taxRate
+          : DEFAULT_SETTINGS.taxRate,
+    };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
 export function App() {
-  const [monthlyDeposit, setMonthlyDeposit] = useState(500);
-  const [initialCapital, setInitialCapital] = useState(0);
-  const [years, setYears] = useState(20);
-  const [annualReturnRate, setAnnualReturnRate] = useState(8.0);
-  const [includeInflation, setIncludeInflation] = useState(false);
-  const [annualInflationRate, setAnnualInflationRate] = useState(2.5);
-  const [inflationInputText, setInflationInputText] = useState('2,5');
+  const initial = useMemo(() => loadSavedSettings(), []);
+
+  const [monthlyDeposit, setMonthlyDeposit] = useState(initial.monthlyDeposit);
+  const [initialCapital, setInitialCapital] = useState(initial.initialCapital);
+  const [years, setYears] = useState(initial.years);
+  const [annualReturnRate, setAnnualReturnRate] = useState(
+    initial.annualReturnRate
+  );
+  const [includeInflation, setIncludeInflation] = useState(
+    initial.includeInflation
+  );
+  const [annualInflationRate, setAnnualInflationRate] = useState(
+    initial.annualInflationRate
+  );
+  const [inflationInputText, setInflationInputText] = useState(
+    initial.annualInflationRate.toFixed(1).replace('.', ',')
+  );
   const [isEditingInflation, setIsEditingInflation] = useState(false);
 
-  const [includeTax, setIncludeTax] = useState(false);
-  const [taxRate, setTaxRate] = useState(19);
-  const [taxInputText, setTaxInputText] = useState('19');
+  const [includeTax, setIncludeTax] = useState(initial.includeTax);
+  const [taxRate, setTaxRate] = useState(initial.taxRate);
+  const [taxInputText, setTaxInputText] = useState(
+    initial.taxRate % 1 === 0
+      ? String(initial.taxRate)
+      : initial.taxRate.toFixed(1).replace('.', ',')
+  );
   const [isEditingTax, setIsEditingTax] = useState(false);
+
+  useEffect(() => {
+    try {
+      const payload: SavedSettings = {
+        monthlyDeposit,
+        initialCapital,
+        years,
+        annualReturnRate,
+        includeInflation,
+        annualInflationRate,
+        includeTax,
+        taxRate,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }, [
+    monthlyDeposit,
+    initialCapital,
+    years,
+    annualReturnRate,
+    includeInflation,
+    annualInflationRate,
+    includeTax,
+    taxRate,
+  ]);
 
   const result = useMemo(
     () =>
